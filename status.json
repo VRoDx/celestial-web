@@ -1,0 +1,22 @@
+{
+ "verdict": "healthy",
+ "detail": "all services ok; relay down (expected while VPS dead)",
+ "uptime": "up 4 hours, 35 minutes",
+ "public": "down",
+ "edge": "github-pages",
+ "domain": "celestial-bot.work.gd",
+ "guardians": {
+  "colab_production": [
+   "gateway",
+   "api",
+   "discord-bot",
+   "lavalink",
+   "whatsdis",
+   "qol-bot",
+   "whatsdis-ig"
+  ],
+  "brain": "heavencloud 24/7 — db mirror every ~10m + github releases",
+  "sandbox_loop": "every 2m while awake + cron 3x/day"
+ },
+ "generated_at": "2026-12-10T21:27:10Z"
+}
