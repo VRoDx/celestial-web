@@ -1,7 +1,7 @@
 {
- "verdict": "healthy",
- "detail": "all services ok; relay down (expected while VPS dead)",
- "uptime": "up 5 hours, 38 minutes",
+ "verdict": "crash",
+ "detail": "check produced no verdict",
+ "uptime": "",
  "public": "pages",
  "edge": "github-pages",
  "domain": "celestial-bot.work.gd",
@@ -18,5 +18,5 @@
   "brain": "heavencloud 24/7 — db mirror every ~10m + github releases",
   "sandbox_loop": "every 2m while awake + cron 3x/day"
  },
- "generated_at": "2026-12-10T22:30:20Z"
+ "generated_at": "2026-12-10T22:45:02Z"
 }
