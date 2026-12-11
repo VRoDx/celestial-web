@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-  <head><script>try{var r=sessionStorage.getItem('spa_redirect');if(r&&r.indexOf('/dashboard')===0){sessionStorage.removeItem('spa_redirect');history.replaceState(null,'',r)}}catch(e){}</script>
+  <head><script data-celestial-api-shim>(function(){var H='celestial-bot.work.gd',R='https://relay.celestial-bot.work.gd:2538';if(location.hostname!==H||!window.fetch)return;function fix(u){try{var x=new URL(u,location.href);if(x.origin===location.origin&&x.pathname.indexOf('/api/')===0)return R+x.pathname+x.search}catch(e){}return null}var f=window.fetch;window.fetch=function(i,o){try{if(typeof i==='string'||i instanceof URL){var n=fix(String(i));if(n){o=Object.assign({},o);o.credentials='include';return f.call(this,n,o)}}else if(i&&i.url){var m=fix(i.url);if(m)return f.call(this,new Request(m,i),Object.assign({},o,{credentials:'include'}))}}catch(e){}return f.call(this,i,o)};var X=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var n=fix(u);if(n)arguments[1]=n;var r=X.apply(this,arguments);if(n)this.withCredentials=true;return r};})();</script><script>try{var r=sessionStorage.getItem('spa_redirect');if(r&&r.indexOf('/dashboard')===0){sessionStorage.removeItem('spa_redirect');history.replaceState(null,'',r)}}catch(e){}</script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Celestial Bot — لوحة التحكم</title>
