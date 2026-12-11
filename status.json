@@ -1,8 +1,8 @@
 {
- "verdict": "unreachable",
- "detail": "kernel exec failed: Connection timed out",
+ "verdict": "crash",
+ "detail": "check produced no verdict",
  "uptime": "",
- "public": "up",
+ "public": "pages",
  "edge": "pages+relay",
  "domain": "celestial-bot.work.gd",
  "guardians": {
@@ -18,5 +18,5 @@
   "brain": "heavencloud 24/7 — db mirror every ~10m + github releases",
   "sandbox_loop": "every 2m while awake + cron 3x/day"
  },
- "generated_at": "2026-12-11T00:54:29Z"
+ "generated_at": "2026-12-11T01:11:52Z"
 }
