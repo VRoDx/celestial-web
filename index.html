@@ -1,258 +1,67 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سيليستيال — Celestial | منظومة بوتات متكاملة</title>
-<meta name="description" content="سيليستيال: منظومة بوتات متكاملة لديسكورد وواتساب — موسيقى وسينما واقتصاد وحماية وإدارة سيرفرات. الرابط الرسمي: celestial-bot.work.gd">
-<link rel="canonical" href="https://celestial-bot.work.gd/">
-<style>
-:root{
-  --bg:#070b1e; --bg2:#0d1330; --card:rgba(255,255,255,.045);
-  --line:rgba(232,196,106,.16); --gold:#e8c46a; --blue:#7aa2f7;
-  --ok:#9ece6a; --warn:#e0af68; --bad:#f7768e; --txt:#c8d0f0; --dim:#8a93b8;
-}
-*{box-sizing:border-box; margin:0; padding:0}
-html{scroll-behavior:smooth}
-body{
-  font-family:"Segoe UI","Tahoma","Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
-  background:var(--bg); color:var(--txt); line-height:1.7; overflow-x:hidden;
-}
-.sky{position:fixed; inset:0; z-index:-1; background:
-  radial-gradient(1100px 600px at 85% -10%, rgba(122,162,247,.14), transparent 60%),
-  radial-gradient(900px 500px at 10% 110%, rgba(232,196,106,.10), transparent 60%),
-  radial-gradient(700px 400px at 50% 50%, rgba(20,28,72,.5), transparent 70%),
-  linear-gradient(180deg,var(--bg) 0%, var(--bg2) 100%);}
-.sky::after{content:""; position:absolute; inset:0;
-  background-image:radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent),
-  radial-gradient(1px 1px at 30% 68%, #dfe6ff, transparent),
-  radial-gradient(1.5px 1.5px at 46% 12%, #fff, transparent),
-  radial-gradient(1px 1px at 62% 42%, #ffe9b8, transparent),
-  radial-gradient(1.5px 1.5px at 78% 78%, #fff, transparent),
-  radial-gradient(1px 1px at 88% 18%, #dfe6ff, transparent),
-  radial-gradient(1px 1px at 8% 88%, #ffe9b8, transparent),
-  radial-gradient(1px 1px at 70% 8%, #fff, transparent); opacity:.65}
-.wrap{max-width:1080px; margin:0 auto; padding:0 20px}
-header{padding:26px 0 10px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between}
-.brand{display:flex; align-items:center; gap:12px; font-weight:800; font-size:1.25rem; color:#fff}
-.brand .star{color:var(--gold); font-size:1.4rem}
-.brand small{display:block; font-weight:400; color:var(--dim); font-size:.72rem; letter-spacing:.22em}
-.nav{display:flex; gap:8px; flex-wrap:wrap}
-.nav a{color:var(--dim); text-decoration:none; font-size:.9rem; padding:8px 14px; border:1px solid transparent; border-radius:99px; transition:.2s}
-.nav a:hover{color:#fff; border-color:var(--line); background:var(--card)}
-.hero{text-align:center; padding:64px 0 30px}
-.hero .chip{display:inline-block; border:1px solid var(--line); background:var(--card); color:var(--gold);
-  border-radius:99px; padding:6px 16px; font-size:.85rem; margin-bottom:22px}
-.hero h1{color:#fff; font-size:clamp(2rem,5vw,3.3rem); font-weight:800; letter-spacing:-.5px}
-.hero h1 em{font-style:normal; color:var(--gold)}
-.hero p.sub{max-width:640px; margin:14px auto 0; color:var(--dim); font-size:1.05rem}
-.hero .links{margin-top:26px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
-.btn{display:inline-block; padding:12px 26px; border-radius:12px; text-decoration:none; font-weight:700; font-size:.95rem; transition:.2s}
-.btn.gold{background:linear-gradient(135deg,#e8c46a,#c9993f); color:#1c1608; box-shadow:0 8px 30px rgba(232,196,106,.25)}
-.btn.gold:hover{transform:translateY(-2px)}
-.btn.ghost{border:1px solid var(--line); color:var(--txt); background:var(--card)}
-.btn.ghost:hover{border-color:var(--gold)}
-section{padding:44px 0}
-h2.sec{color:#fff; font-size:1.5rem; margin-bottom:6px}
-p.secdesc{color:var(--dim); margin-bottom:24px}
-.grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-.card{background:var(--card); border:1px solid rgba(255,255,255,.07); border-radius:16px; padding:20px; transition:.2s}
-.card:hover{border-color:var(--line); transform:translateY(-3px)}
-.card h3{color:#fff; font-size:1.02rem; margin-bottom:6px}
-.card h3 .ico{margin-left:8px}
-.card p{color:var(--dim); font-size:.88rem}
-/* live status */
-.statusbox{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px; margin-top:8px}
-.sb-top{display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between}
-.badge{display:inline-flex; align-items:center; gap:9px; font-weight:800; font-size:1.05rem; padding:9px 18px; border-radius:99px}
-.badge .dot{width:11px; height:11px; border-radius:50%; background:currentColor; box-shadow:0 0 0 0 currentColor; animation:pulse 1.6s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}70%{box-shadow:0 0 0 9px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
-.b-ok{color:var(--ok); background:rgba(158,206,106,.09); border:1px solid rgba(158,206,106,.35)}
-.b-warn{color:var(--warn); background:rgba(224,175,104,.09); border:1px solid rgba(224,175,104,.35)}
-.b-bad{color:var(--bad); background:rgba(247,118,142,.09); border:1px solid rgba(247,118,142,.35)}
-.b-dim{color:var(--dim); background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.14)}
-.sb-detail{color:var(--txt); margin-top:14px; font-size:.95rem}
-.sb-meta{display:flex; flex-wrap:wrap; gap:18px; margin-top:14px; color:var(--dim); font-size:.85rem}
-.sb-meta b{color:var(--txt); font-weight:600}
-.layers{display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); margin-top:22px}
-.layer{border:1px solid rgba(255,255,255,.07); background:rgba(255,255,255,.03); border-radius:12px; padding:14px}
-.layer b{color:#fff; display:block; font-size:.92rem; margin-bottom:4px}
-.layer span{color:var(--dim); font-size:.8rem}
-.refresh{color:var(--dim); font-size:.8rem}
-.refresh b{color:var(--gold)}
-/* bots */
-.bot{display:flex; gap:14px; align-items:flex-start}
-.bot .avat{width:46px; height:46px; border-radius:12px; flex:none; display:flex; align-items:center; justify-content:center; font-size:1.3rem; background:rgba(122,162,247,.12); border:1px solid rgba(122,162,247,.3)}
-.bot .avat.g{background:rgba(232,196,106,.12); border-color:rgba(232,196,106,.3)}
-footer{border-top:1px solid rgba(255,255,255,.07); margin-top:30px; padding:30px 0 40px; color:var(--dim); font-size:.85rem}
-footer a{color:var(--gold); text-decoration:none}
-footer .frow{display:flex; flex-wrap:wrap; gap:8px 26px; justify-content:space-between; margin-top:10px}
-@media(max-width:640px){ .hero{padding:44px 0 20px} .statusbox{padding:18px} }
-</style>
-</head>
-<body>
-<div class="sky"></div>
-<div class="wrap">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Celestial Bot — بوت ديسكورد احترافي بـ 28+ ميزة</title>
 
-<header>
-  <div class="brand">
-    <span class="star">✦</span>
-    <div>سيليستيال<small>CELESTIAL BOT</small></div>
-  </div>
-  <nav class="nav">
-    <a href="#status">الحالة الحية</a>
-    <a href="#features">الميزات</a>
-    <a href="#bots">البوتات</a>
-    <a href="#guard">طبقات الحفاظ</a>
-  </nav>
-</header>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="mask-icon" href="/favicon.svg" color="#7c3aed" />
 
-<div class="hero">
-  <span class="chip">الرابط الرسمي الوحيد: celestial-bot.work.gd</span>
-  <h1>منظومة <em>سيليستيال</em> — بوتات متكاملة<br>لديسكورد وواتساب</h1>
-  <p class="sub">موسيقى، سينما، اقتصاد، حماية، إدارة سيرفرات، ولوحة تحكم شاملة —
-  تعمل على مدار الساعة بطبقات حفاظ ذاتية الاسترداد.</p>
-  <div class="links">
-    <a class="btn gold" href="#status">شوف حالة النظام الحية</a>
-    <a class="btn ghost" href="#features">استكشف الميزات</a>
-  </div>
-</div>
+    <!-- SEO -->
+    <meta name="description" content="Celestial Bot — بوت Discord احترافي بـ 28+ ميزة متكاملة. تحكم كامل في مجتمعك بدون كود." />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href="https://celestial-bot.work.gd/" />
+    <link rel="alternate" hreflang="ar" href="https://celestial-bot.work.gd/" />
+    <link rel="alternate" hreflang="en" href="https://celestial-bot.work.gd/" />
+    <link rel="alternate" hreflang="x-default" href="https://celestial-bot.work.gd/" />
+    <meta name="theme-color" content="#7c3aed" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="application-name" content="Celestial Bot" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Celestial Bot" />
+    <meta name="format-detection" content="telephone=no" />
 
-<section id="status">
-  <h2 class="sec">الحالة الحية</h2>
-  <p class="secdesc">بيانات مباشرة من حراس النظام — تتحدث تلقائيًا كل دقيقة.</p>
-  <div class="statusbox">
-    <div class="sb-top">
-      <span class="badge b-dim" id="badge"><span class="dot"></span><span id="badgeTxt">جارٍ جلب الحالة…</span></span>
-      <span class="refresh">تحديث تلقائي كل <b>٦٠</b> ثانية · <span id="lastUpd">—</span></span>
-    </div>
-    <div class="sb-detail" id="sbDetail">—</div>
-    <div class="sb-meta">
-      <span>مدة تشغيل الإنتاج: <b id="sbUptime">—</b></span>
-      <span>الرابط العام: <b id="sbPublic">—</b></span>
-      <span>حافة النشر: <b id="sbEdge">—</b></span>
-    </div>
-    <div class="layers" id="layers"></div>
-  </div>
-</section>
+    <!-- Open Graph / Facebook / Discord Embed -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://celestial-bot.work.gd/" />
+    <meta property="og:title" content="Celestial Bot — بوت ديسكورد احترافي" />
+    <meta property="og:description" content="بوت ديسكورد احترافي بـ 28+ ميزة متكاملة — ترحيب، مودريشن، اقتصاد، تذاكر، موسيقى والمزيد. تحكم كامل بدون كود." />
+    <meta property="og:image" content="https://celestial-bot.work.gd/banner.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Celestial Bot" />
+    <meta property="og:locale" content="ar_AR" />
+    <meta property="og:locale:alternate" content="en_US" />
 
-<section id="features">
-  <h2 class="sec">الميزات</h2>
-  <p class="secdesc">أكثر من ٤٠ ميزة حقيقية تعمل داخل البوت — من أبرزها:</p>
-  <div class="grid">
-    <div class="card"><h3><span class="ico">🎵</span>الموسيقى</h3><p>بوت موسيقى كامل بمحرك Lavalink، قوائم تشغيل، وطوابير مشتركة.</p></div>
-    <div class="card"><h3><span class="ico">🎬</span>السينما</h3><p>بث القنوات والمشاهدة الجماعية مع تحكم كامل من لوحة الإدارة.</p></div>
-    <div class="card"><h3><span class="ico">🎙️</span>الغرف الصوتية المؤقتة</h3><p>غرف صوتية خاصة تلقائية لكل عضو مع صلاحيات مخصصة.</p></div>
-    <div class="card"><h3><span class="ico">🏦</span>البنك والاقتصاد</h3><p>عملات، تحويلات، ضرائب، ونظام بنكي متكامل بين السيرفرات.</p></div>
-    <div class="card"><h3><span class="ico">🏆</span>المستويات والإنجازات</h3><p>نظام XP، رتب، بطاقات رتب مخصصة، وإنجازات قابلة للتتبع.</p></div>
-    <div class="card"><h3><span class="ico">🎟️</span>التذاكر</h3><p>نظام تذاكر دعم فني كامل مع تصعيد وسجل لكل عضو.</p></div>
-    <div class="card"><h3><span class="ico">🔒</span>الحماية</h3><p>حماية، تحذيرات، سجن، تشفير، ومراقبة لحظية للأحداث.</p></div>
-    <div class="card"><h3><span class="ico">👋</span>الترحيب والدعوات</h3><p>رسائل ترحيب مخصصة وتتبع دعوات كل عضو.</p></div>
-    <div class="card"><h3><span class="ico">📢</span>البث والإعلانات</h3><p>بث رسائل جماعية وإدارة إعلانات مدفوعة بطلبات موافقة.</p></div>
-    <div class="card"><h3><span class="ico">🤖</span>الردود التلقائية</h3><p>ردود تلقائية ذكية وقواعد أتمتة قابلة للبرمجة من اللوحة.</p></div>
-    <div class="card"><h3><span class="ico">🎮</span>الألعاب</h3><p>ألعاب جماعية وعجلة حظ بمكافآت حقيقية من الاقتصاد.</p></div>
-    <div class="card"><h3><span class="ico">⛏️</span>ماينكرافت</h3><p>ربط سيرفرات ماينكرافت بالإحصائيات والحالة داخل ديسكورد.</p></div>
-    <div class="card"><h3><span class="ico">📊</span>إحصائيات السيرفر</h3><p>لوحات إحصائيات حية للأعضاء والقنوات والنشاط.</p></div>
-    <div class="card"><h3><span class="ico">💾</span>النسخ الاحتياطي</h3><p>نسخ تلقائي دوري مع استرجاع سريع لأي نقطة زمنية.</p></div>
-    <div class="card"><h3><span class="ico">👥</span>فريق العمل</h3><p>صلاحيات دقيقة، سجل عمليات المشرفين، وتحكم كامل بالوصول.</p></div>
-    <div class="card"><h3><span class="ico">⭐</span>الباقات والاشتراكات</h3><p>اشتراكات وباقات متميزة مع دعم PayPal وإدارة تلقائية.</p></div>
-    <div class="card"><h3><span class="ico">✨</span>الإيموجيز والمظهر</h3><p>تخصيص إيموجيز البوت وشكله واسمه بالكامل من اللوحة.</p></div>
-    <div class="card"><h3><span class="ico">🕵️</span>الغرف الخاصة والاعترافات</h3><p>غرف خاصة بالتذكرة ونظام اعترافات بإدارة كاملة.</p></div>
-  </div>
-</section>
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Celestial Bot — بوت ديسكورد احترافي" />
+    <meta name="twitter:description" content="بوت ديسكورد احترافي بـ 28+ ميزة متكاملة. تحكم كامل في سيرفرك بدون اي كود." />
+    <meta name="twitter:image" content="https://celestial-bot.work.gd/banner.jpg" />
 
-<section id="bots">
-  <h2 class="sec">البوتات</h2>
-  <p class="secdesc">أربعة كيانات مستقلة — عزل كامل، فشل أي واحد لا يلمس الباقي.</p>
-  <div class="grid">
-    <div class="card bot"><div class="avat g">✦</div><div>
-      <h3>بوت سيليستيال الرئيسي</h3>
-      <p>٧٤+ أمر ديسكورد، BotManager متعدد الخوادم، لوحة تحكم ويب، ومحرك قواعد كامل.</p></div></div>
-    <div class="card bot"><div class="avat">💬</div><div>
-      <h3>جسر الواتساب — WhatsDis</h3>
-      <p>جسر ملصقات ورسائل بين روم ديسكورد وقناة واتساب (إصدار ٩) بجلسة محفوظة.</p></div></div>
-    <div class="card bot"><div class="avat">🗣️</div><div>
-      <h3>بوت قول — Qol</h3>
-      <p>أوامر عالمية (User Install) مع مزامنة مالك كل ١٥ دقيقة وإيموجيز مخصصة.</p></div></div>
-    <div class="card bot"><div class="avat">📸</div><div>
-      <h3>سايدكار إنستا</h3>
-      <p>خدمة مستقلة معزولة تمامًا — فشلها لا يؤثر أبدًا على مسارات الإنتاج.</p></div></div>
-  </div>
-</section>
-
-<section id="guard">
-  <h2 class="sec">طبقات الحفاظ</h2>
-  <p class="secdesc">النظام لا ينام ولا يحتاج تدخلًا — كل طبقة تراقب التي قبلها وتصلحها ذاتيًا.</p>
-  <div class="layers">
-    <div class="layer"><b>الإنتاج — كولاب مُدار</b><span>٨ خدمات: gateway · api · discord-bot · lavalink · whatsdis · qol · ig — ووتش دوج داخلي يعيد أي خدمة خلال ثوانٍ، واسترداد كامل تلقائي عند إعادة التدوير.</span></div>
-    <div class="layer"><b>العيل — HeavenCloud ٢٤/٧</b><span>نسخ قاعدة البيانات كل ~١٠ دقائق مع مرآة GitHub Releases، وتحقق صحي كل ١٢٠ ثانية، وقيادة الاسترداد أولًا بأول.</span></div>
-    <div class="layer"><b>الحارس — ساندبوكس + جدولة</b><span>فحص كل دقيقتين أثناء الصحيان + ثلاث دورات مجدولة يوميًا مع إعادة تسليح تلقائية عند الإقلاع.</span></div>
-    <div class="layer"><b>النشر — بنية مضمونة</b><span>هذه الصفحة نفسها مستضافة على GitHub Pages: بدون بطاقة، بدون نوم، بدون سقف ساعات، مع شهادة TLS تلقائية.</span></div>
-  </div>
-</section>
-
-<footer>
-  <div>الرابط الرسمي الوحيد للنظام: <a href="https://celestial-bot.work.gd">celestial-bot.work.gd</a></div>
-  <div class="frow">
-    <span>سيليستيال — منظومة بوتات متكاملة</span>
-    <span>الصفحة مستضافة على بنية GitHub Pages المضمونة · تحديث الحالة تلقائي</span>
-  </div>
-</footer>
-
-</div>
-<script>
-(function(){
-  var URL = "https://raw.githubusercontent.com/VRoDx/celestial-web/main/status.json";
-  var V = {
-    healthy:{cls:"b-ok",   txt:"سليم — كل الخدمات شغالة"},
-    degraded:{cls:"b-warn", txt:"صيانة خفيفة جارية"},
-    dead:{cls:"b-bad",    txt:"جارٍ الاسترداد التلقائي…"},
-    unreachable:{cls:"b-bad", txt:"جارٍ إعادة الوصول…"},
-    crash:{cls:"b-bad",   txt:"إعادة تشغيل حراسة…"}
-  };
-  var PUB = {up:"شغال (نفق حي)", pages:"شغال (صفحة مضمونة)", down:"قيد الإصلاح", unknown:"—"};
-  function el(id){return document.getElementById(id)}
-  function rel(ts){
-    if(!ts) return "—";
-    var d = Date.now() - new Date(ts + (ts.endsWith("Z")?"":"Z")).getTime();
-    if(isNaN(d)) return "—";
-    var m = Math.round(d/60000);
-    if(m < 1) return "الآن";
-    if(m < 60) return "منذ " + m + " دقيقة";
-    var h = Math.round(m/60);
-    return "منذ " + h + " ساعة";
-  }
-  function layers(g){
-    var out = "";
-    out += '<div class="layer"><b>الإنتاج — كولاب مُدار</b><span>' +
-      ((g.colab_production||[]).join(" · ") || "—") + '</span></div>';
-    if(g.brain) out += '<div class="layer"><b>العيل — HeavenCloud</b><span>' + g.brain + '</span></div>';
-    if(g.sandbox_loop) out += '<div class="layer"><b>الحارس — ساندبوكس</b><span>' + g.sandbox_loop + '</span></div>';
-    el("layers").innerHTML = out;
-  }
-  function tick(){
-    fetch(URL + "?t=" + Date.now(), {cache:"no-store"})
-      .then(function(r){ return r.json() })
-      .then(function(s){
-        var v = V[s.verdict] || {cls:"b-dim", txt:s.verdict || "غير معروف"};
-        el("badge").className = "badge " + v.cls;
-        el("badgeTxt").textContent = v.txt;
-        el("sbDetail").textContent = s.detail || "—";
-        el("sbUptime").textContent = s.uptime || "—";
-        el("sbPublic").textContent = PUB[s.public] || s.public || "—";
-        el("sbEdge").textContent = s.edge === "github-pages" ? "GitHub Pages (مضمونة)" : (s.edge || "—");
-        el("lastUpd").textContent = "آخر تحديث: " + rel(s.generated_at);
-        layers(s.guardians || {});
-      })
-      .catch(function(){
-        el("badge").className = "badge b-dim";
-        el("badgeTxt").textContent = "تعذر جلب الحالة — تحديث تلقائي قريب";
-        el("lastUpd").textContent = "بانتظار التحميل…";
-      });
-  }
-  tick();
-  setInterval(tick, 60000);
-})();
-</script>
-</body>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Celestial Bot",
+        "applicationCategory": "CommunicationApplication",
+        "operatingSystem": "Discord",
+        "description": "منصة Discord متكاملة لإدارة مجتمعك وحمايته وتنميته من لوحة تحكم واحدة.",
+        "url": "https://celestial-bot.work.gd/",
+        "image": "https://celestial-bot.work.gd/banner.jpg"
+      }
+    </script>
+    <script type="module" crossorigin src="/assets/index-CYVpMEEX.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CL_2dtUZ.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>
