@@ -1,12 +1,16 @@
 /* Celestial Bot — Service Worker */
-const CACHE_NAME = "celestial-v1";
+const CACHE_NAME = "celestial-dashboard-v2";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {
-  e.waitUntil(clients.claim());
+  e.waitUntil(
+    caches.keys().then(keys => Promise.all(
+      keys.filter(key => key.startsWith("celestial-") && key !== CACHE_NAME).map(key => caches.delete(key))
+    )).then(() => clients.claim())
+  );
 });
 
 self.addEventListener("push", (e) => {
