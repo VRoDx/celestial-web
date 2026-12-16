@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
   <head>
-    <meta charset="UTF-8" />
+    <script>
+      // GitHub Pages is static: /api/* does not exist on this origin, so the
+      // dashboard/admin must run on the relay origin where the API lives.
+      if (location.hostname === "celestial-bot.work.gd") {
+        location.replace("https://relay.celestial-bot.work.gd:2538" + location.pathname + location.search + location.hash);
+      }
+    </script>
+        <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Celestial Bot — لوحة التحكم</title>
 
