@@ -6,7 +6,7 @@
  * أي فشل صامت = مش نهاية العالم — الأكتفتي تكمل من غير هوية */
 import { DiscordSDK } from '/activity/vendor/discord-sdk.mjs';
 
-const APP_ID = '1488208885897756752';
+const APP_ID = '1482445948931280988';
 
 async function identify(sdk) {
   try {
