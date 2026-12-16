@@ -94,6 +94,9 @@ function createHlsBackend(video) {
           /* (fix 2026-09-15 #level-order) ابدأ بأقل جودة واطلع تدريجيًا —
            * بداية تشغيل فورية على أي نت (زي يوتيوب بالظبط) */
           startLevel: 0,
+          abrEwmaDefaultEstimate: 500000,
+          abrBandWidthFactor: 0.8,
+          abrBandWidthUpFactor: 0.6,
         });
         hls.loadSource(url);
         hls.attachMedia(video);
@@ -102,6 +105,15 @@ function createHlsBackend(video) {
         activeHls = hls;
         hls.on(Hls.Events.MANIFEST_PARSED, (_ev, data) => {
           try { buildQualityMenu((data && data.levels) || hls.levels || []); } catch {}
+          try {
+            const levels = (data && data.levels) || hls.levels || [];
+            let cap = -1;
+            levels.forEach((l, i) => { if ((l.height || 0) <= 480) cap = i; });
+            if (cap >= 0 && cap < levels.length - 1) {
+              hls.autoLevelCapping = cap;
+              setTimeout(() => { try { hls.autoLevelCapping = -1; } catch {} }, 75000);
+            }
+          } catch {}
         });
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) {
