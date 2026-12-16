@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Celestial Watch</title>
+<style>
+  :root {
+    --primary: #dc2626;
+    --accent: #ef4444;
+    --bg: #0b0d10;
+    --controls-bg: rgba(12, 14, 18, 0.92);
+    --text: #f4f4f5;
+    --text-dim: #a1a1aa;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); font-family: 'Segoe UI', Tahoma, system-ui, sans-serif; color: var(--text); user-select: none; }
+  ::cue { background: rgba(0,0,0,0.7); }
+
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+
+  /* ── الرأس ── */
+  #header {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 40;
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
+    transition: opacity .25s, transform .25s;
+  }
+  #header.hidden { opacity: 0; transform: translateY(-100%); pointer-events: none; }
+  #logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  #logo .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+  #title { font-size: 14px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; text-align: right; }
+  #req-badge {
+    font-size: 11px; color: var(--text-dim); background: rgba(255,255,255,0.08);
+    padding: 4px 10px; border-radius: 20px; white-space: nowrap;
+  }
+  #live-badge {
+    display: none; font-size: 11px; font-weight: 700; color: #fff;
+    background: var(--primary); padding: 3px 8px; border-radius: 4px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .65; } }
+
+  /* ── منطقة الفيديو ── */
+  #stage { position: relative; flex: 1; overflow: hidden; background: #000; }
+  video, .embed-frame {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; background: #000; border: 0;
+  }
+  video::poster { object-fit: contain; }
+
+  /* مناطق النقر المزدوج */
+  #gestures { position: absolute; inset: 0; z-index: 20; display: flex; }
+  .gz { flex: 1; position: relative; touch-action: manipulation; }
+
+  /* دوائر التفاعل (زي يوتيوب) */
+  .ripple {
+    position: absolute; top: 50%; left: 50%;
+    width: 110px; height: 110px; margin: -55px 0 0 -55px;
+    border-radius: 50%; background: rgba(255,255,255,0.16);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; font-size: 26px; font-weight: 700;
+    opacity: 0; transform: scale(0.6); pointer-events: none;
+    animation: rippleAnim .55s ease-out forwards;
+    backdrop-filter: blur(2px);
+  }
+  .ripple small { font-size: 11px; font-weight: 400; color: #e4e4e7; }
+  @keyframes rippleAnim {
+    0% { opacity: 0; transform: scale(.6); }
+    25% { opacity: 1; transform: scale(1); }
+    80% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.05); }
+  }
+
+  /* مؤشر التشغيل المركزي */
+  #center-icon {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 68px; height: 68px; border-radius: 50%;
+    background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    z-index: 25; pointer-events: none;
+  }
+  #center-icon.show { display: flex; animation: centerPop .5s ease-out; }
+  @keyframes centerPop { 0% { transform: translate(-50%,-50%) scale(.7); opacity: 0; } 100% { transform: translate(-50%,-50%) scale(1); opacity: 1; } }
+
+  /* ── (splash v2 2026-09-15) تصميم مودرن هادي — بس البوستر + السبينر + سطر واحد ── */
+  #splash {
+    position: absolute; inset: 0; z-index: 60;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: var(--bg); text-align: center; padding: 24px; overflow: hidden;
+  }
+  #splash-poster-bg {
+    position: absolute; inset: 0; z-index: -2;
+    background-size: cover; background-position: center;
+    filter: blur(18px) brightness(0.35) saturate(1.1); transform: scale(1.15);
+    opacity: 0; transition: opacity .6s;
+  }
+  #splash-poster-bg.show { opacity: 1; }
+  #splash::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(ellipse at center, transparent 30%, var(--bg) 100%);
+  }
+  #splash-poster {
+    width: 132px; height: 190px; object-fit: cover;
+    border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.6);
+    display: none;
+  }
+  #splash-poster.show { display: block; animation: posterIn .5s ease-out; }
+  @keyframes posterIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+  #splash-title {
+    display: none; font-size: 16px; font-weight: 700; color: var(--text);
+    max-width: 440px; line-height: 1.5; direction: rtl;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #splash-title.show { display: block; }
+  #splash-msg { font-size: 13px; color: var(--text-dim); font-weight: 500; }
+  #splash.hidden { display: none; }
+  /* سبينر قوس بيلف — زي يوتيوب/ديسكورد (القوس هو اللي بيلف حول المركز) */
+  #splash-spinner {
+    width: 42px; height: 42px; color: var(--primary);
+    animation: splashPulse 2.4s ease-in-out infinite;
+  }
+  #splash-spinner svg { width: 100%; height: 100%; animation: splashSpin .85s linear infinite; }
+  #splash-spinner circle {
+    fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round;
+    stroke-dasharray: 100 156; opacity: .95;
+  }
+  @keyframes splashSpin { to { transform: rotate(360deg); } }
+  @keyframes splashPulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+
+  #toast {
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.82); color: #fff; font-size: 12.5px;
+    padding: 8px 16px; border-radius: 20px; z-index: 70;
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+    white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis;
+  }
+  #toast.show { opacity: 1; }
+
+  #sync-dot {
+    position: absolute; top: 14px; inset-inline-start: 14px; z-index: 45;
+    width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
+    box-shadow: 0 0 6px #22c55e; opacity: 0; transition: opacity .3s;
+  }
+  #sync-dot.show { opacity: 1; }
+  #sync-dot.bad { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+
+  /* ══ (player v3 2026-09-15) عناصر التحكم — يوتيوب-ستايل كاملة ══
+     * استرجعت الأنماط اللي كانت اتشالت بالغلط + تطوير شكل يوتيوب مودرن */
+  #controls {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 30;
+    padding: 18px 10px 6px;
+    background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0.18) 85%, transparent 100%);
+    transform: translateY(0); opacity: 1;
+    transition: transform .3s cubic-bezier(.4,0,.2,1), opacity .3s;
+    direction: rtl;
+  }
+  #controls.hidden {
+    transform: translateY(115%); opacity: 0; pointer-events: none;
+  }
+
+  /* شريط التقدم */
+  #seek-wrap {
+    position: relative; direction: ltr;
+    padding: 9px 6px 11px; cursor: pointer;
+  }
+  #seek-bar {
+    position: relative; height: 4px; border-radius: 3px;
+    background: rgba(255,255,255,0.22);
+    transition: height .16s ease;
+  }
+  #seek-wrap:hover #seek-bar,
+  #seek-wrap.dragging #seek-bar { height: 7px; }
+  #seek-buffered {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+    background: rgba(255,255,255,0.34); border-radius: 3px;
+  }
+  #seek-played {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+    background: var(--primary); border-radius: 3px;
+    box-shadow: 0 0 10px -2px var(--primary);
+  }
+  #seek-thumb {
+    position: absolute; top: 50%; left: 0;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--primary);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform .16s ease;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.5);
+    z-index: 2;
+  }
+  #seek-wrap:hover #seek-thumb,
+  #seek-wrap.dragging #seek-thumb { transform: translate(-50%,-50%) scale(1); }
+  #seek-time {
+    display: none; position: absolute; bottom: calc(100% - 2px); left: 0;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.88); color: #fff;
+    font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 6px;
+    white-space: nowrap; pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* صف الأزرار */
+  #ctrl-row {
+    display: flex; align-items: center; gap: 2px;
+    padding: 0 4px;
+  }
+  .cbtn {
+    width: 44px; height: 38px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: none; border: 0; border-radius: 9px;
+    color: #fff; cursor: pointer; position: relative;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .cbtn svg { width: 25px; height: 25px; fill: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45)); }
+  .cbtn:hover { background: rgba(255,255,255,0.14); }
+  .cbtn:active { transform: scale(0.9); }
+  .cbtn.on { color: var(--primary); }
+  .cbtn.on svg { fill: var(--primary); }
+
+  #time-display {
+    font-size: 13.5px; color: rgba(255,255,255,0.92);
+    font-variant-numeric: tabular-nums;
+    padding: 0 12px; white-space: nowrap; direction: ltr;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  #spacer { flex: 1; }
+
+  /* الصوت — سلايدر بيتوسع عند اللمس (زي يوتيوب) */
+  #vol-wrap {
+    display: flex; align-items: center; direction: ltr;
+    flex: none;
+  }
+  #vol-slider {
+    width: 0; opacity: 0; height: 4px;
+    -webkit-appearance: none; appearance: none;
+    background: linear-gradient(to right, #fff 0%, #fff var(--vol, 100%), rgba(255,255,255,0.3) var(--vol, 100%));
+    border-radius: 3px; outline: none; cursor: pointer;
+    transition: width .22s ease, opacity .22s ease, margin .22s ease;
+  }
+  #vol-wrap:hover #vol-slider,
+  #vol-slider:active {
+    width: 68px; opacity: 1; margin: 0 8px 0 4px;
+  }
+  #vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #fff; cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+  #vol-slider::-moz-range-thumb {
+    width: 13px; height: 13px; border-radius: 50%; border: 0;
+    background: #fff; cursor: pointer;
+  }
+
+  /* (v3 2026-09-15) الموبايل: مفيش hover — سلايدر الصوت مكشوف دايمًا
+     بس مضغوط (44px) عشان ياخد مكان أقل في الشاشات الصغيرة */
+  @media (hover: none) {
+    #vol-slider {
+      width: 44px; opacity: 1; margin: 0 6px 0 3px;
+    }
+    .cbtn { width: 40px; height: 40px; }
+    #time-display { font-size: 12.5px; padding: 0 6px; }
+    #ctrl-row { gap: 0; }
+  }
+
+  /* قائمة السرعة */
+  #speed-menu,
+  /* (owner request 2026-09-15) قائمة الجودة — نفس ستايل السرعة */
+  #quality-menu {
+    position: absolute; bottom: 72px; inset-inline-start: 16px;
+    background: rgba(18,20,25,0.96);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 6px;
+    display: flex; flex-direction: column; gap: 2px;
+    min-width: 112px;
+    box-shadow: 0 10px 36px rgba(0,0,0,0.55);
+    transform: translateY(10px) scale(0.95); opacity: 0;
+    pointer-events: none;
+    transition: transform .18s ease, opacity .18s ease;
+    z-index: 35;
+    max-height: 60vh; overflow-y: auto;
+  }
+  #speed-menu.open, #quality-menu.open { transform: none; opacity: 1; pointer-events: auto; }
+  #speed-menu button, #quality-menu button {
+    background: none; border: 0; color: #d4d4d8;
+    padding: 8px 14px; border-radius: 8px; font-size: 13.5px;
+    cursor: pointer; text-align: center; font-family: inherit;
+    transition: background .12s ease;
+    white-space: nowrap;
+  }
+  #speed-menu button:hover, #quality-menu button:hover { background: rgba(255,255,255,0.1); }
+  #speed-menu button.active, #quality-menu button.active { color: #fff; font-weight: 700; background: rgba(255,255,255,0.07); }
+  #quality-menu .q-head {
+    color: #9aa0aa; font-size: 11px; padding: 6px 14px 2px;
+    letter-spacing: .3px; text-align: center;
+  }
+  #quality-menu .q-sep { height: 1px; background: rgba(255,255,255,0.08); margin: 4px 8px; }
+
+  /* فول سكرين — الفيديو يملأ الشاشة */
+  :-webkit-full-screen #app,
+  :fullscreen #app { background: #000; }
+  :-webkit-full-screen video { object-fit: contain; }
+
+  /* (owner request 2026-09-15) وضع المشاهدة — المخفي الشامل لعناصر التحكم */
+  body.viewer-mode #controls,
+  body.viewer-mode #gestures,
+  body.viewer-mode #speed-menu { display: none !important; }
+  body.viewer-mode #header { pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <video id="video" playsinline crossorigin="anonymous"></video>
+
+    <div id="gestures">
+      <div class="gz" id="gz-left"></div>
+      <div class="gz" id="gz-center"></div>
+      <div class="gz" id="gz-right"></div>
+    </div>
+
+    <div id="center-icon"></div>
+
+    <div id="splash">
+      <div id="splash-poster-bg"></div>
+      <img id="splash-poster" alt="" referrerpolicy="no-referrer">
+      <div id="splash-title"></div>
+      <div class="spinner" id="splash-spinner"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="21"/></svg></div>
+      <div id="splash-msg">جاري التشغيل…</div>
+    </div>
+  </div>
+
+  <div id="header">
+    <div id="logo"><div class="dot"></div><span>Celestial</span></div>
+    <div id="live-badge">مباشر</div>
+    <div id="title">—</div>
+    <div id="req-badge"></div>
+  </div>
+
+  <div id="sync-dot" title="مزامنة"></div>
+
+  <div id="controls">
+    <div id="seek-wrap">
+      <div id="seek-bar">
+        <div id="seek-buffered"></div>
+        <div id="seek-played"></div>
+        <div id="seek-thumb"></div>
+      </div>
+      <div id="seek-time">0:00</div>
+    </div>
+    <div id="ctrl-row">
+      <button class="cbtn" id="btn-play" title="تشغيل/إيقاف">
+        <svg viewBox="0 0 24 24" id="ic-play"><path d="M8 5v14l11-7z"/></svg>
+        <svg viewBox="0 0 24 24" id="ic-pause" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <div id="time-display"><span id="t-cur">0:00</span> / <span id="t-dur">0:00</span></div>
+      <div id="spacer"></div>
+      <div id="vol-wrap">
+        <button class="cbtn" id="btn-vol" title="الصوت">
+          <svg viewBox="0 0 24 24" id="ic-vol"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1-3.29-2.5-4.03v8.05c1.5-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          <svg viewBox="0 0 24 24" id="ic-mute" style="display:none"><path d="M16.5 12c0-1.77-1-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+        </button>
+        <input type="range" id="vol-slider" min="0" max="100" value="100">
+      </div>
+      <button class="cbtn" id="btn-cc" title="الترجمة" style="font-weight:800;font-size:13px;letter-spacing:.5px">CC</button>
+      <button class="cbtn" id="btn-quality" title="الجودة">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      </button>
+      <button class="cbtn" id="btn-speed" title="السرعة">
+        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+      </button>
+      <button class="cbtn" id="btn-fs" title="ملء الشاشة">
+        <svg viewBox="0 0 24 24" id="ic-fs-enter"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        <svg viewBox="0 0 24 24" id="ic-fs-exit" style="display:none"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="speed-menu">
+    <button data-s="0.5">0.5×</button>
+    <button data-s="1" class="active">عادي</button>
+    <button data-s="1.25">1.25×</button>
+    <button data-s="1.5">1.5×</button>
+    <button data-s="2">2×</button>
+  </div>
+
+  <!-- (owner request 2026-09-15) منتقي الجودة — زي يوتيوب بالظبط -->
+  <div id="quality-menu">
+    <div class="q-head">الجودة</div>
+    <button data-q="auto" class="active">اوتوماتيك ✦</button>
+    <button data-q="saver">موفر البيانات</button>
+    <button data-q="high">أعلى جودة</button>
+    <div class="q-sep"></div>
+    <div id="quality-levels">
+      <button data-q="0" class="active">...</button>
+    </div>
+    <div class="q-head" id="quality-note" style="display:none"></div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script src="/activity/vendor/hls.js?v=20260915j"></script>
+<script src="/activity/app.js?v=20260915j"></script>
+<script type="module" src="/activity/vendor/discord-init.mjs?v=20260915e"></script>
+</body>
+</html>

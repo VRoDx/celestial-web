@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
   <head>
     <script>
-      // Discord Activity iframe loads root mapping with frame_id; player lives on relay origin.
+      // Discord Activity iframe loads root mapping with frame_id; player is same-origin at /activity/ (cross-domain navigation inside Activity is disallowed).
       if (/[?&](frame_id|instance_id)=/.test(location.search)) {
-        location.replace("https://relay.celestial-bot.work.gd:2538/activity/" + location.search + location.hash);
+        location.replace("/activity/" + location.search + location.hash);
       }
     </script>
         <meta charset="UTF-8" />
