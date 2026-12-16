@@ -2,10 +2,10 @@
 <title>Celestial Bot</title><script>
 (function(){
   var p = location.pathname;
-  var target = '/';
-  if (p.indexOf('/dashboard') === 0) target = '/dashboard/';
-  else if (p.indexOf('/admin') === 0) target = '/admin/';
-  if (p !== target && p !== '/') { try { sessionStorage.setItem('spa_redirect', p); } catch(e){} }
-  location.replace(target);
+  if (p.indexOf('/dashboard') === 0 || p.indexOf('/admin') === 0) {
+    location.replace('https://relay.celestial-bot.work.gd:2538' + p + location.search + location.hash);
+    return;
+  }
+  location.replace('/');
 })();
 </script></head><body></body></html>
